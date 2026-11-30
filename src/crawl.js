@@ -34,7 +34,7 @@ async function fetchOnce(url, timeoutMs) {
     const response = await fetch(url, {
       redirect: "manual",
       signal: controller.signal,
-      headers: { "user-agent": "redirect-audit/0.1 (+https://github.com/botyoiu852/lumio-redirect-audit)" },
+      headers: { "user-agent": "redirect-audit/0.1 (+https://github.com/lumiocraft/lumio-redirect-audit)" },
     });
     return {
       status: response.status,
