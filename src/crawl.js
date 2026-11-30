@@ -121,25 +121,40 @@ export async function crawl(seed, options = {}) {
 
   const visited = new Map(); // url -> result
   const links = []; // { from, to }
-  const queue = [{ url: seed, depth: 0, from: "" }];
-  const queued = new Set([seed]);
+  const queued = new Set();
+
+  // The seed is fetched first: if it redirects (http to https, www to apex),
+  // the rest of the crawl should follow links on the origin it landed on.
+  const seedResult = await follow(seed, { timeoutMs, maxHops });
+  visited.set(seed, { ...seedResult, depth: 0 });
+  queued.add(seed);
+  const crawlOrigin = new URL(seedResult.finalUrl || seed).origin;
+
+  const queue = [];
+  const enqueueLinks = (fromUrl, body, finalUrl, depth) => {
+    for (const target of extractLinks(body, finalUrl)) {
+      links.push({ from: fromUrl, to: target });
+      if (stayOnOrigin && !sameOrigin(crawlOrigin, target)) continue;
+      if (queued.has(target)) continue;
+      if (queued.size >= maxUrls) continue;
+      queued.add(target);
+      queue.push({ url: target, depth });
+    }
+  };
+
+  const seedIsHtml = seedResult.contentType.includes("text/html");
+  if (seedResult.status >= 200 && seedResult.status < 300 && seedIsHtml && maxDepth > 0) {
+    enqueueLinks(seed, seedResult.body, seedResult.finalUrl, 1);
+  }
 
   const worker = async () => {
     while (queue.length) {
       const item = queue.shift();
       const result = await follow(item.url, { timeoutMs, maxHops });
       visited.set(item.url, { ...result, depth: item.depth });
-
       const isHtml = result.contentType.includes("text/html");
       if (result.status >= 200 && result.status < 300 && isHtml && item.depth < maxDepth) {
-        for (const target of extractLinks(result.body, result.finalUrl)) {
-          links.push({ from: item.url, to: target });
-          if (stayOnOrigin && !sameOrigin(seed, target)) continue;
-          if (queued.has(target)) continue;
-          if (queued.size >= maxUrls) continue;
-          queued.add(target);
-          queue.push({ url: target, depth: item.depth + 1, from: item.url });
-        }
+        enqueueLinks(item.url, result.body, result.finalUrl, item.depth + 1);
       }
     }
   };
@@ -175,10 +190,11 @@ export async function crawl(seed, options = {}) {
     }
   }
 
-  const seedResult = visited.get(seed) || {};
+  const seedEntry = visited.get(seed) || {};
   return {
     seed,
-    seedError: seedResult.error || "",
+    origin: crawlOrigin,
+    seedError: seedEntry.error || "",
     pagesCrawled: visited.size,
     linksFound: links.length,
     broken,

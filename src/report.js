@@ -1,7 +1,6 @@
-export function shortUrl(url, seed) {
+export function shortUrl(url, origin) {
   try {
     const parsed = new URL(url);
-    const origin = new URL(seed).origin;
     if (parsed.origin === origin) {
       const path = parsed.pathname + parsed.search;
       return path === "" ? "/" : path;
@@ -12,9 +11,9 @@ export function shortUrl(url, seed) {
   }
 }
 
-function referrerText(referrers, seed, limit = 3) {
+function referrerText(referrers, origin, limit = 3) {
   if (!referrers.length) return "";
-  const shown = referrers.slice(0, limit).map((url) => shortUrl(url, seed));
+  const shown = referrers.slice(0, limit).map((url) => shortUrl(url, origin));
   const extra = referrers.length - shown.length;
   return `  linked from ${shown.join(", ")}${extra > 0 ? ` and ${extra} more` : ""}`;
 }
@@ -30,7 +29,7 @@ export function renderReport(result) {
     lines.push(`broken (${result.broken.length})`);
     for (const entry of result.broken) {
       const status = entry.status ? String(entry.status) : "ERR";
-      lines.push(`  ${status.padEnd(4)} ${shortUrl(entry.url, result.seed)}${referrerText(entry.referrers, result.seed)}`);
+      lines.push(`  ${status.padEnd(4)} ${shortUrl(entry.url, result.origin)}${referrerText(entry.referrers, result.origin)}`);
       if (entry.error) lines.push(`       ${entry.error}`);
     }
     lines.push("");
@@ -39,8 +38,8 @@ export function renderReport(result) {
   if (result.loops.length) {
     lines.push(`redirect loops (${result.loops.length})`);
     for (const entry of result.loops) {
-      const path = entry.chain.map((hop) => shortUrl(hop.url, result.seed)).join(" -> ");
-      lines.push(`  ${path}${referrerText(entry.referrers, result.seed)}`);
+      const path = entry.chain.map((hop) => shortUrl(hop.url, result.origin)).join(" -> ");
+      lines.push(`  ${path}${referrerText(entry.referrers, result.origin)}`);
     }
     lines.push("");
   }
@@ -48,9 +47,9 @@ export function renderReport(result) {
   if (result.chains.length) {
     lines.push(`redirect chains (${result.chains.length})`);
     for (const entry of result.chains) {
-      const path = entry.chain.map((hop) => shortUrl(hop.url, result.seed)).join(" -> ");
+      const path = entry.chain.map((hop) => shortUrl(hop.url, result.origin)).join(" -> ");
       lines.push(`  ${path}`);
-      lines.push(`  ${entry.hops} redirects${referrerText(entry.referrers, result.seed)}`);
+      lines.push(`  ${entry.hops} redirects${referrerText(entry.referrers, result.origin)}`);
     }
     lines.push("");
   }

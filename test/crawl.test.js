@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
 import { crawl, extractLinks, follow, sameOrigin } from "../src/crawl.js";
-import { startServer } from "./server.js";
+import { startServer, startSimpleServer } from "./server.js";
 
 let server;
 
@@ -61,6 +61,33 @@ test("crawl finds broken links, chains and loops", async () => {
 test("crawl stays on the seed origin", async () => {
   const result = await crawl(`${server.url}/`);
   assert.ok(!result.results.some((entry) => entry.url.startsWith("http://example.invalid")));
+});
+
+test("crawl follows the origin the seed redirected to", async () => {
+  const target = await startSimpleServer((request, response) => {
+    if (request.url === "/page") {
+      response.writeHead(200, { "content-type": "text/html" });
+      return response.end('<a href="/other">other</a><a href="/missing">missing</a>');
+    }
+    if (request.url === "/other") {
+      response.writeHead(200, { "content-type": "text/html" });
+      return response.end("other");
+    }
+    response.writeHead(404, { "content-type": "text/plain" });
+    response.end("nope");
+  });
+  const start = await startSimpleServer((request, response) => {
+    response.writeHead(301, { location: `${target.url}/page` });
+    response.end();
+  });
+
+  const result = await crawl(`${start.url}/`);
+  assert.equal(result.origin, target.url);
+  assert.ok(result.results.some((entry) => entry.url === `${target.url}/other`));
+  assert.ok(result.broken.some((entry) => entry.url === `${target.url}/missing`));
+
+  await start.close();
+  await target.close();
 });
 
 test("crawl respects max-urls", async () => {

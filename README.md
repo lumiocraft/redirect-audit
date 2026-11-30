@@ -79,7 +79,7 @@ $ redirect-audit https://example.com/ --max-urls 200 --fail-on any
 ## How it works
 
 1. Fetch the seed with redirects turned off, so every hop can be recorded instead of being followed silently.
-2. Follow `Location` headers one at a time, up to `--max-hops`, and stop if a URL repeats. A repeat is reported as a loop.
+2. Follow `Location` headers one at a time, up to `--max-hops`, and stop if a URL repeats. A repeat is reported as a loop. If the seed itself redirects, the rest of the crawl follows the origin it landed on, so an `http` to `https` or `www` to apex redirect does not stop the crawl at one page.
 3. Parse `<a href>` from HTML responses, resolve relative URLs against the page that linked them, and queue same-origin links until `--max-urls` or `--max-depth` is reached.
 4. Report what matters: pages that answer with 4xx or 5xx, chains of two or more redirects, and loops. Every finding keeps the pages that link to it.
 
@@ -97,7 +97,7 @@ $ redirect-audit https://example.com/ --max-urls 200 --fail-on any
 $ npm test
 ```
 
-12 tests on the Node built-in test runner against a local HTTP server: link extraction, relative URLs, redirect chains, loops, 404s, referrers, origin filtering and the CLI exit codes.
+13 tests on the Node built-in test runner against a local HTTP server: link extraction, relative URLs, redirect chains, loops, 404s, referrers, origin filtering and the CLI exit codes.
 
 ## License
 
