@@ -23,6 +23,23 @@ redirect chains (1)
 Found 1 broken, 1 loop, 1 chain.
 ```
 
+Real run against a production site, 120 pages and 1518 links in 5.5 seconds:
+
+```console
+$ redirect-audit https://nodejs.org/ --max-urls 120 --max-depth 2
+redirect-audit 0.1.0
+seed     https://nodejs.org/
+crawled  120 pages · 1518 links
+
+redirect chains (1)
+  /en/learn -> /learn/ -> /learn
+  2 redirects  linked from /, /en
+
+Found 1 chain.
+```
+
+Every internal link on those pages resolved; the one finding is a two hop redirect that costs a visitor an extra round trip on the way to the docs.
+
 ## Install
 
 ```console
