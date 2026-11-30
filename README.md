@@ -1,13 +1,17 @@
 # redirect-audit
 
+[![CI](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![node](https://img.shields.io/badge/node-%3E%3D18-339933) ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+
 Crawl a site and report broken links, redirect chains and redirect loops.
 
 Link checkers tell you whether a page answers. They rarely tell you that the link goes through three redirects, or that two pages redirect to each other, which is what quietly burns crawl budget and slows every visitor down.
 
+![redirect-audit real run](docs/terminal.png)
+
 ```console
-$ redirect-audit https://example.com/
+$ redirect-audit http://127.0.0.1:41605/
 redirect-audit 0.1.0
-seed     https://example.com/
+seed     http://127.0.0.1:41605/
 crawled  7 pages · 7 links
 
 broken (1)
@@ -22,6 +26,8 @@ redirect chains (1)
 
 Found 1 broken, 1 loop, 1 chain.
 ```
+
+That is a real run against the small test site in `test/server.js`, which has one broken link, one redirect loop and one redirect chain.
 
 Real run against a production site, 120 pages and 1518 links in 5.5 seconds:
 
@@ -43,13 +49,13 @@ Every internal link on those pages resolved; the one finding is a two hop redire
 ## Install
 
 ```console
-$ npm install --global redirect-audit
+$ npm install --global github:lumiocraft/lumio-redirect-audit
 ```
 
 or without installing:
 
 ```console
-$ npx redirect-audit https://example.com/
+$ npx github:lumiocraft/lumio-redirect-audit https://example.com/
 ```
 
 Node 18 or newer. No dependencies, it uses the built-in `fetch`.
@@ -88,7 +94,7 @@ $ redirect-audit https://example.com/ --max-urls 200 --fail-on any
 
 ```yaml
 - name: Audit redirects
-  run: npx redirect-audit https://staging.example.com/ --fail-on broken
+  run: npx github:lumiocraft/lumio-redirect-audit https://staging.example.com/ --fail-on broken
 ```
 
 `--fail-on broken` is a safe gate: it only fails on 4xx, 5xx, network errors and loops. Use `chains` when you want one-hop redirects to be an error too.
