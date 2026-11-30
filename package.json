@@ -27,5 +27,13 @@
     "cli"
   ],
   "license": "MIT",
-  "author": "Lumio"
+  "author": "Lumio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/botyoiu852/lumio-redirect-audit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/botyoiu852/lumio-redirect-audit/issues"
+  },
+  "homepage": "https://github.com/botyoiu852/lumio-redirect-audit#readme"
 }
