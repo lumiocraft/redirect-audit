@@ -1,0 +1,104 @@
+# redirect-audit
+
+Crawl a site and report broken links, redirect chains and redirect loops.
+
+Link checkers tell you whether a page answers. They rarely tell you that the link goes through three redirects, or that two pages redirect to each other, which is what quietly burns crawl budget and slows every visitor down.
+
+```console
+$ redirect-audit https://example.com/
+redirect-audit 0.1.0
+seed     https://example.com/
+crawled  7 pages · 7 links
+
+broken (1)
+  404  /broken  linked from /
+
+redirect loops (1)
+  /loop1 -> /loop2  linked from /
+
+redirect chains (1)
+  /chain1 -> /chain2 -> /chain3
+  2 redirects  linked from /
+
+Found 1 broken, 1 loop, 1 chain.
+```
+
+## Install
+
+```console
+$ npm install --global redirect-audit
+```
+
+or without installing:
+
+```console
+$ npx redirect-audit https://example.com/
+```
+
+Node 18 or newer. No dependencies, it uses the built-in `fetch`.
+
+## Usage
+
+```console
+redirect-audit <url> [--json] [--max-urls 50] [--max-depth 3] [--max-hops 10]
+                      [--concurrency 4] [--timeout 15000] [--all-origins]
+                      [--fail-on broken|chains|any] [--verbose]
+```
+
+| Flag | What it does |
+| --- | --- |
+| `--json` | Print every crawled URL, its status, final URL, hop count and referrers. |
+| `--max-urls` | Stop after this many pages (default 50). |
+| `--max-depth` | How many clicks from the seed to follow (default 3). |
+| `--max-hops` | Give up on one URL after this many redirects (default 10). |
+| `--concurrency` | Parallel requests (default 4). |
+| `--timeout` | Per-request timeout in milliseconds (default 15000). |
+| `--all-origins` | Follow links to other domains too. Off by default. |
+| `--fail-on` | `broken`, `chains` or `any`: exit 1 when that is found. |
+| `--verbose` | List every crawled URL with its status and hop count. |
+
+Exit codes: `0` no findings, `1` findings that match `--fail-on`, `2` bad arguments or the seed could not be fetched.
+
+### Before and after a migration
+
+Point it at the old URL map first, then at the new one. Chains that appear after a migration are almost always a redirect rule that was added on top of an existing one instead of replacing it.
+
+```console
+$ redirect-audit https://example.com/ --max-urls 200 --fail-on any
+```
+
+### CI
+
+```yaml
+- name: Audit redirects
+  run: npx redirect-audit https://staging.example.com/ --fail-on broken
+```
+
+`--fail-on broken` is a safe gate: it only fails on 4xx, 5xx, network errors and loops. Use `chains` when you want one-hop redirects to be an error too.
+
+## How it works
+
+1. Fetch the seed with redirects turned off, so every hop can be recorded instead of being followed silently.
+2. Follow `Location` headers one at a time, up to `--max-hops`, and stop if a URL repeats. A repeat is reported as a loop.
+3. Parse `<a href>` from HTML responses, resolve relative URLs against the page that linked them, and queue same-origin links until `--max-urls` or `--max-depth` is reached.
+4. Report what matters: pages that answer with 4xx or 5xx, chains of two or more redirects, and loops. Every finding keeps the pages that link to it.
+
+## Limits
+
+- Links are read from the HTML the server returns. Anything a browser would only see after JavaScript runs is invisible here.
+- The HTML parser is a regular expression over `<a href>`, not a full parser. It handles quoted, single-quoted and unquoted attributes; it does not follow `<link rel>` or assets.
+- `robots.txt` is not read. Run it against your own site, or a site you have permission to crawl.
+- Only `http` and `https` links are followed. `mailto:`, `tel:`, `javascript:` and bare `#anchors` are ignored.
+- One request per URL, no caching layer. A slow site will make the crawl slow, so lower `--concurrency` if a site complains.
+
+## Tests
+
+```console
+$ npm test
+```
+
+12 tests on the Node built-in test runner against a local HTTP server: link extraction, relative URLs, redirect chains, loops, 404s, referrers, origin filtering and the CLI exit codes.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
