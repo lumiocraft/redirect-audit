@@ -1,6 +1,6 @@
 {
   "name": "redirect-audit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Crawl a site and report broken links, redirect chains and redirect loops.",
   "type": "module",
   "bin": {

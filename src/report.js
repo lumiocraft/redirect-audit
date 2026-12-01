@@ -20,7 +20,7 @@ function referrerText(referrers, origin, limit = 3) {
 
 export function renderReport(result) {
   const lines = [];
-  lines.push("redirect-audit 0.1.0");
+  lines.push("redirect-audit 0.1.1");
   lines.push(`seed     ${result.seed}`);
   lines.push(`crawled  ${result.pagesCrawled} pages · ${result.linksFound} links`);
   lines.push("");

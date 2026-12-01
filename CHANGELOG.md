@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 - 2026-12-01
+
+Version string and docs only. The crawler is unchanged.
+
+- README picture redrawn on a warm charcoal background with an amber prompt. It is the real output of the test-site run, drawn as an image. The title bar in the picture is a drawn frame, not a real window.
+- README sample output uses the same port as the picture.
+
 ## 0.1.0 - 2026-11-30
 
 First release.

@@ -6,12 +6,12 @@ Crawl a site and report broken links, redirect chains and redirect loops.
 
 Link checkers tell you whether a page answers. They rarely tell you that the link goes through three redirects, or that two pages redirect to each other, which is what quietly burns crawl budget and slows every visitor down.
 
-![redirect-audit real run](docs/terminal.png)
+![redirect-audit output on the test site](docs/terminal.png)
 
 ```console
-$ redirect-audit http://127.0.0.1:41605/
-redirect-audit 0.1.0
-seed     http://127.0.0.1:41605/
+$ redirect-audit http://127.0.0.1:34799/
+redirect-audit 0.1.1
+seed     http://127.0.0.1:34799/
 crawled  7 pages · 7 links
 
 broken (1)
@@ -27,13 +27,13 @@ redirect chains (1)
 Found 1 broken, 1 loop, 1 chain.
 ```
 
-That is a real run against the small test site in `test/server.js`, which has one broken link, one redirect loop and one redirect chain.
+That is the real output of a run against the small test site in `test/server.js` (the picture above is that same text, copied from the terminal and drawn onto a plain dark background, not a terminal screenshot), which has one broken link, one redirect loop and one redirect chain.
 
 Real run against a production site, 120 pages and 1518 links in 5.5 seconds:
 
 ```console
 $ redirect-audit https://nodejs.org/ --max-urls 120 --max-depth 2
-redirect-audit 0.1.0
+redirect-audit 0.1.1
 seed     https://nodejs.org/
 crawled  120 pages · 1518 links
 
