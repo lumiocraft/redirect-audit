@@ -1,6 +1,6 @@
 # redirect-audit
 
-[![CI](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![node](https://img.shields.io/badge/node-%3E%3D18-339933) ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+[![CI](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE) ![node](https://img.shields.io/badge/node-%3E%3D18-339933) ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
 Crawl a site and report broken links, redirect chains and redirect loops.
 
