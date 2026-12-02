@@ -6,7 +6,17 @@ Crawl a site and report broken links, redirect chains and redirect loops.
 
 Link checkers tell you whether a page answers. They rarely tell you that the link goes through three redirects, or that two pages redirect to each other, which is what quietly burns crawl budget and slows every visitor down.
 
-![redirect-audit output on the test site](docs/terminal.png)
+**1. Input.** A site with an old pricing page that redirects twice, a dead blog link and two pages that redirect to each other.
+
+![Input: what the site returns](docs/1-input.png)
+
+**2. Run.** One command crawls it and groups the findings.
+
+![Run: redirect-audit report](docs/2-run.png)
+
+**3. Result.** `--fail-on broken` exits 1 for CI, and `--verbose` lists every crawled URL.
+
+![Result: exit code and URL list](docs/3-result.png)
 
 ```console
 $ redirect-audit http://127.0.0.1:34799/
