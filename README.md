@@ -1,6 +1,6 @@
 # redirect-audit
 
-[![CI](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-redirect-audit/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE) ![node](https://img.shields.io/badge/node-%3E%3D18-339933) ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+[![CI](https://github.com/lumiocraft/redirect-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/redirect-audit/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE) ![node](https://img.shields.io/badge/node-%3E%3D18-339933) ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
 Crawl a site and report broken links, redirect chains and redirect loops.
 
@@ -49,13 +49,13 @@ Every internal link on those pages resolved; the one finding is a two hop redire
 ## Install
 
 ```console
-$ npm install --global github:lumiocraft/lumio-redirect-audit
+$ npm install --global github:lumiocraft/redirect-audit
 ```
 
 or without installing:
 
 ```console
-$ npx github:lumiocraft/lumio-redirect-audit https://example.com/
+$ npx github:lumiocraft/redirect-audit https://example.com/
 ```
 
 Node 18 or newer. No dependencies, it uses the built-in `fetch`.
@@ -94,7 +94,7 @@ $ redirect-audit https://example.com/ --max-urls 200 --fail-on any
 
 ```yaml
 - name: Audit redirects
-  run: npx github:lumiocraft/lumio-redirect-audit https://staging.example.com/ --fail-on broken
+  run: npx github:lumiocraft/redirect-audit https://staging.example.com/ --fail-on broken
 ```
 
 `--fail-on broken` is a safe gate: it only fails on 4xx, 5xx, network errors and loops. Use `chains` when you want one-hop redirects to be an error too.
