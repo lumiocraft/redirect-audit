@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix: links inside HTML comments, scripts and styles were reported as broken pages.
+- Fix: `<base href>` is honoured when resolving relative links.
+- Fix: non-HTML responses (PDFs, archives) are no longer downloaded in full.
+- Fix: verbose output showed `-1 redirects` for failed requests.
+
 ## 0.1.1 - 2026-12-01
 
 Version string and docs only. The crawler is unchanged.

@@ -1,6 +1,21 @@
 const LINK_PATTERN = /<a\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 
-export function extractLinks(html, baseUrl) {
+const BASE_PATTERN = /<base\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+
+export function extractLinks(rawHtml, pageUrl) {
+  // Links inside comments, scripts and styles are not links on the page.
+  const html = rawHtml
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, " ");
+  let baseUrl = pageUrl;
+  const base = html.match(BASE_PATTERN);
+  if (base) {
+    try {
+      baseUrl = new URL((base[1] ?? base[2] ?? base[3] ?? "").trim(), pageUrl).toString();
+    } catch {
+      // keep the page URL when <base> is unusable
+    }
+  }
   const links = new Set();
   let match;
   LINK_PATTERN.lastIndex = 0;
@@ -36,11 +51,18 @@ async function fetchOnce(url, timeoutMs) {
       signal: controller.signal,
       headers: { "user-agent": "redirect-audit/0.1 (+https://github.com/lumiocraft/redirect-audit)" },
     });
+    const contentType = response.headers.get("content-type") || "";
+    // Only HTML is parsed for links. Never download a PDF, video or archive
+    // just to look at its status.
+    const wantBody = response.status >= 200 && response.status < 300 && contentType.includes("text/html");
+    let body = "";
+    if (wantBody) body = (await response.text()).slice(0, 5 * 1024 * 1024);
+    else if (response.body) await response.body.cancel().catch(() => {});
     return {
       status: response.status,
       location: response.headers.get("location"),
-      contentType: response.headers.get("content-type") || "",
-      body: response.status >= 200 && response.status < 300 ? await response.text() : "",
+      contentType,
+      body,
     };
   } finally {
     clearTimeout(timer);
@@ -204,7 +226,7 @@ export async function crawl(seed, options = {}) {
       url,
       status: result.status,
       finalUrl: result.finalUrl,
-      hops: result.chain.length - 1,
+      hops: Math.max(0, result.chain.length - 1),
       error: result.error,
       referrers: [...(referrersByUrl.get(url) || [])],
     })),

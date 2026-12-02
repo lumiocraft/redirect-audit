@@ -94,3 +94,29 @@ test("crawl respects max-urls", async () => {
   const result = await crawl(`${server.url}/`, { maxUrls: 3 });
   assert.ok(result.pagesCrawled <= 3);
 });
+
+test("links in comments, scripts and styles are ignored, and <base href> is honoured", () => {
+  const html = '<base href="/docs/"><a href="guide">g</a><!-- <a href="/old">o</a> --><script>var s = \'<a href="/js">x</a>\'</script><style>/* <a href="/css"> */</style>';
+  assert.deepEqual(extractLinks(html, "https://x.test/"), ["https://x.test/docs/guide"]);
+});
+
+test("a large non-HTML file is not downloaded", async () => {
+  const http = await import("node:http");
+  let sent = 0;
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "content-type": "application/pdf" });
+    const chunk = Buffer.alloc(64 * 1024, "a");
+    const timer = setInterval(() => {
+      if (res.destroyed || sent > 200) { clearInterval(timer); return res.end(); }
+      sent += 1;
+      res.write(chunk);
+    }, 1);
+    res.on("close", () => clearInterval(timer));
+  });
+  await new Promise((resolve) => server.listen(0, resolve));
+  const result = await follow(`http://127.0.0.1:${server.address().port}/f.pdf`, { timeoutMs: 3000 });
+  server.close();
+  assert.equal(result.status, 200);
+  assert.equal(result.body, "");
+  assert.ok(sent < 200, "stopped reading early");
+});

@@ -113,13 +113,13 @@ $ redirect-audit https://example.com/ --max-urls 200 --fail-on any
 
 1. Fetch the seed with redirects turned off, so every hop can be recorded instead of being followed silently.
 2. Follow `Location` headers one at a time, up to `--max-hops`, and stop if a URL repeats. A repeat is reported as a loop. If the seed itself redirects, the rest of the crawl follows the origin it landed on, so an `http` to `https` or `www` to apex redirect does not stop the crawl at one page.
-3. Parse `<a href>` from HTML responses, resolve relative URLs against the page that linked them, and queue same-origin links until `--max-urls` or `--max-depth` is reached.
+3. Parse `<a href>` from HTML responses (other content types such as PDFs are checked by status only and never downloaded), resolve relative URLs against the page that linked them, and queue same-origin links until `--max-urls` or `--max-depth` is reached.
 4. Report what matters: pages that answer with 4xx or 5xx, chains of two or more redirects, and loops. Every finding keeps the pages that link to it.
 
 ## Limits
 
 - Links are read from the HTML the server returns. Anything a browser would only see after JavaScript runs is invisible here.
-- The HTML parser is a regular expression over `<a href>`, not a full parser. It handles quoted, single-quoted and unquoted attributes; it does not follow `<link rel>` or assets.
+- The HTML parser is a regular expression over `<a href>`, not a full parser. It skips comments, `<script>` and `<style>` blocks, honours `<base href>`, and handles quoted, single-quoted and unquoted attributes; it does not follow `<link rel>` or assets.
 - `robots.txt` is not read. Run it against your own site, or a site you have permission to crawl.
 - Only `http` and `https` links are followed. `mailto:`, `tel:`, `javascript:` and bare `#anchors` are ignored.
 - One request per URL, no caching layer. A slow site will make the crawl slow, so lower `--concurrency` if a site complains.
@@ -130,7 +130,7 @@ $ redirect-audit https://example.com/ --max-urls 200 --fail-on any
 $ npm test
 ```
 
-13 tests on the Node built-in test runner against a local HTTP server: link extraction, relative URLs, redirect chains, loops, 404s, referrers, origin filtering and the CLI exit codes.
+15 tests on the Node built-in test runner against a local HTTP server: link extraction, relative URLs, redirect chains, loops, 404s, referrers, origin filtering and the CLI exit codes.
 
 ## License
 
