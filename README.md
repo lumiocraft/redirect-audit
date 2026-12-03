@@ -56,6 +56,22 @@ Found 1 chain.
 
 Every internal link on those pages resolved; the one finding is a two hop redirect that costs a visitor an extra round trip on the way to the docs.
 
+## Start here
+
+1. Install it:
+
+   ```sh
+   npm install --global github:lumiocraft/redirect-audit
+   ```
+
+2. Crawl a site:
+
+   ```sh
+   redirect-audit https://example.com/
+   ```
+
+3. It reports broken links, redirect chains and loops. `--check` makes chains and loops fail a build; [Usage](#usage) has the flags.
+
 ## Install
 
 ```console
