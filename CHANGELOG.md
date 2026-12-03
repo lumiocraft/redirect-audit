@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-12-03
 
 - Fix: links inside HTML comments, scripts and styles were reported as broken pages.
 - Fix: `<base href>` is honoured when resolving relative links.
